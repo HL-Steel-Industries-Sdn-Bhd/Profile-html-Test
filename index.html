@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Profile — Demo</title>
+<style>
+  :root{
+    --gap:12px;
+    --card-radius:14px;
+    --bg:#0f1724;
+    --panel:#0b1220;
+    --muted:#94a3b8;
+    --accent:#1e90ff;
+    --glass: rgba(255,255,255,0.03);
+  }
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,#071025,#0a1530);font-family: system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans CJK SC", "Microsoft YaHei",sans-serif;color:#e6eef9}
+  .wrap{box-sizing:border-box;padding:16px;min-height:100%;display:flex;flex-direction:column;gap:var(--gap);align-items:center}
+  /* layout for portrait vs landscape using aspect ratio constraints */
+  .viewport{
+    width:100%;
+    max-width:1200px;
+  }
+  /* profile container */
+  .profile{
+    background:var(--glass);
+    border-radius:16px;
+    padding:16px;
+    box-shadow:0 6px 20px rgba(2,6,23,0.6);
+  }
+  /* responsive grid different for mobile/desktop */
+  .grid-portrait{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:12px;
+    align-items:center;
+  }
+  .grid-landscape{
+    display:grid;
+    grid-template-columns: auto 1fr auto;
+    gap:12px;
+    align-items:center;
+  }
+
+  /* elements */
+  .logo { display:flex;justify-content:center;align-items:center; }
+  .logo img{width:120px;height:60px;object-fit:contain;border-radius:8px}
+  .avatar { display:flex;justify-content:center;align-items:center}
+  .avatar img{width:140px;height:140px;object-fit:cover;border-radius:50%;box-shadow:0 6px 18px rgba(0,0,0,0.5)}
+  .info{ padding:8px 12px }
+  .info h1{ margin:0;font-size:28px; letter-spacing:0.6px }
+  .info .meta{ margin-top:8px;color:var(--muted); font-size:14px; line-height:1.3 }
+
+  .marquee{
+    width:100%;
+    overflow:hidden;
+    border-radius:12px;
+    background:rgba(255,255,255,0.02);
+    padding:8px 12px;
+    box-sizing:border-box;
+  }
+  .marquee p{ white-space:nowrap;display:inline-block; animation: marquee 20s linear infinite; margin:0; font-size:16px; color:#dff0ff }
+  @keyframes marquee{ 0%{ transform:translateX(100%);} 100%{ transform:translateX(-100%);} }
+
+  .stat-grid{ display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:8px }
+  .stat{
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    padding:14px;border-radius:12px; text-align:center;
+  }
+  .stat .label{ color:var(--muted); font-size:13px }
+  .stat .value{ margin-top:8px; font-weight:700; font-size:20px }
+
+  .btn-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px }
+  .btn{ padding:12px;border-radius:12px;border:0;background:var(--panel); color:#dbeafe; cursor:pointer; box-shadow: 0 2px 0 rgba(0,0,0,0.6); font-weight:600; }
+  .btn.secondary{ background:transparent;border:1px solid rgba(255,255,255,0.04); }
+  .btn.full{ grid-column:span 2; }
+
+  /* bottom full horizontal layout for landscape */
+  .action-bar{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:12px }
+
+  /* small helper */
+  .tiny{ font-size:12px;color:var(--muted) }
+
+  /* responsive rules */
+  @media (orientation:portrait){
+    .profile{ width:100%; }
+    .grid-landscape{ display:none; }
+    .grid-portrait{ display:grid; grid-template-rows: auto auto auto auto auto; }
+    .avatar img{ width:120px;height:120px }
+  }
+  @media (orientation:landscape){
+    .profile{ width:100%; }
+    .grid-portrait{ display:none; }
+    .grid-landscape{ display:grid; grid-template-columns: 150px 1fr 160px; align-items:center; }
+    .avatar img{ width:140px;height:140px }
+    .btn-row{ grid-template-columns: repeat(4,1fr) }
+  }
+
+  /* make buttons feel raised */
+  .btn:active{ transform: translateY(1px); box-shadow: 0 1px 0 rgba(0,0,0,0.6) }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="viewport profile" id="profile-root">
+    <!-- LANDSCAPE VERSION (desktop/TV) -->
+    <div class="grid-landscape" id="landscape-layout">
+      <div class="avatar">
+        <img id="profileImage" src="" alt="avatar">
+      </div>
+      <div class="info">
+        <div class="logo" id="logoArea"><img id="hlLogo" src="" alt="HL Logo"></div>
+        <h1 id="personName">Albert</h1>
+        <div class="meta" id="personMeta">
+          <div id="department">Department: Production</div>
+          <div id="position">Position: Assistant Supervisor</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="stat"><div class="label">Total Point</div><div class="value" id="totalPoint">0</div></div>
+        <div class="stat"><div class="label">Remaining Point</div><div class="value" id="remainingPoint">0</div></div>
+      </div>
+    </div>
+
+    <!-- PORTRAIT VERSION (mobile) -->
+    <div class="grid-portrait" id="portrait-layout" style="width:100%">
+      <div class="logo" id="logoArea2"><img id="hlLogo2" src="" alt="HL Logo"></div>
+      <div style="display:flex;gap:12px;align-items:center;">
+        <div class="avatar"><img id="profileImage2" src="" alt="avatar"></div>
+        <div class="info">
+          <h1 id="personName2">Albert</h1>
+          <div class="meta"><div id="department2">Department: Production</div><div id="position2">Position: Assistant Supervisor</div></div>
+        </div>
+      </div>
+
+      <div class="marquee" role="note"><p id="announcement">欢迎来到 HL 员工系统 — 这是跑马灯公告示例，速度慢且平滑。</p></div>
+
+      <div class="stat-grid">
+        <div class="stat"><div class="label">Total Point</div><div class="value" id="totalPoint2">0</div></div>
+        <div class="stat"><div class="label">Remaining Point</div><div class="value" id="remainingPoint2">0</div></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" id="btnRanking">View Ranking</button>
+        <button class="btn" id="btnRedeem">Redeem Reward</button>
+        <button class="btn" id="btnOffsite">Off-site Work Record</button>
+        <button class="btn" id="btnSubmitContribution">Submit Contribution</button>
+        <button class="btn" id="btnSchedule">Work Schedule</button>
+        <button class="btn" id="btnQC">Submit QC Report</button>
+        <button class="btn" id="btnBounty">Bounty Task</button>
+        <button class="btn secondary" id="btnEdit">Edit Profile</button>
+      </div>
+    </div><!-- portrait -->
+
+  </div><!-- profile -->
+</div><!-- wrap -->
+
+<!-- hidden iframe used for form posts (redeem in other page) -->
+<iframe name="hidden_iframe" style="display:none"></iframe>
+
+<script>
+/*
+  ====== CONFIGURE HERE (for each profile copy change NAME/DEPT/POS/IMAGES/GAS_URL) ======
+  - Replace GAS_WEB_APP_URL with your deployed GAS web app URL (see GAS file below)
+  - Replace images with actual base64 strings (data:image/png;base64,...)
+*/
+const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzUxbdOpk5jZIhb9mRk-C5uWmYCOb2C9ide5iWD8330wGNi32D8hOB0o4TVlJUd5CKzpg/exec';
+
+const PROFILE = {
+  name: 'Albert',
+  department: 'Production',
+  position: 'Assistant Supervisor',
+  profileImageBase64: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJY...', // replace
+  logoBase64: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJY...', // replace
+  announcement: '欢迎 Albert — 本月奖励已更新，点 Redeem 查看详情。'
+};
+
+/* ---- DOM hook-up ---- */
+document.getElementById('personName').textContent = PROFILE.name;
+document.getElementById('personName2').textContent = PROFILE.name;
+document.getElementById('department').textContent = 'Department：' + PROFILE.department;
+document.getElementById('department2').textContent = 'Department：' + PROFILE.department;
+document.getElementById('position').textContent = 'Position：' + PROFILE.position;
+document.getElementById('position2').textContent = 'Position：' + PROFILE.position;
+document.getElementById('profileImage').src = PROFILE.profileImageBase64;
+document.getElementById('profileImage2').src = PROFILE.profileImageBase64;
+document.getElementById('hlLogo').src = PROFILE.logoBase64;
+document.getElementById('hlLogo2').src = PROFILE.logoBase64;
+document.getElementById('announcement').textContent = PROFILE.announcement;
+
+/* ---- Helper: JSONP loader (to get profile points from GAS) ----
+   We call: GAS_WEB_APP_URL + '?mode=profile&name=Albert&callback=profileDataCallback'
+   GAS will return: profileDataCallback({...})
+*/
+function loadProfileData(){
+  const script = document.createElement('script');
+  const url = new URL(GAS_WEB_APP_URL);
+  url.searchParams.set('mode','profile');
+  url.searchParams.set('name', PROFILE.name);
+  url.searchParams.set('callback','profileDataCallback');
+  script.src = url.toString();
+  script.onerror = function(){ console.warn('Profile data JSONP load failed'); };
+  document.head.appendChild(script);
+}
+
+/* JSONP callback (called by GAS response) */
+function profileDataCallback(data){
+  // expected { total: number, redeemSum: number, remaining: number }
+  document.getElementById('totalPoint').textContent = numberWithCommas(data.total || 0);
+  document.getElementById('totalPoint2').textContent = numberWithCommas(data.total || 0);
+  document.getElementById('remainingPoint').textContent = numberWithCommas(data.remaining || 0);
+  document.getElementById('remainingPoint2').textContent = numberWithCommas(data.remaining || 0);
+}
+
+/* small util */
+function numberWithCommas(x){ if(x===undefined || x===null) return '0'; return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
+/* wire up buttons */
+document.getElementById('btnOffsite').addEventListener('click', ()=> {
+  location.href = 'https://hl-steel-industries-sdn-bhd.github.io/Off-Site-Work-Record/';
+});
+document.getElementById('btnRedeem').addEventListener('click', ()=> {
+  // open shared redeem page, pass returnUrl so redeem.html can return to this profile
+  const returnUrl = location.href;
+  // open redeem.html in same origin (expect you host redeem.html on GitHub Pages)
+  // we assume redeem.html is at same domain path; user should place redeem.html in same repo or a central repo.
+  const redeemPage = 'redeem.html';
+  // navigate with params
+  location.href = redeemPage + '?name=' + encodeURIComponent(PROFILE.name) + '&returnUrl=' + encodeURIComponent(returnUrl);
+});
+
+/* other buttons are placeholders */
+document.getElementById('btnRanking').addEventListener('click', ()=> alert('View Ranking (placeholder)'));
+document.getElementById('btnSubmitContribution').addEventListener('click', ()=> alert('Submit Contribution (placeholder)'));
+document.getElementById('btnSchedule').addEventListener('click', ()=> alert('Work Schedule (placeholder)'));
+document.getElementById('btnQC').addEventListener('click', ()=> alert('Submit QC Report (placeholder)'));
+document.getElementById('btnBounty').addEventListener('click', ()=> alert('Bounty Task (placeholder)'));
+document.getElementById('btnEdit').addEventListener('click', ()=> alert('Edit Profile (placeholder)'));
+
+/* load profile data on open */
+loadProfileData();
+</script>
+</body>
+</html>
